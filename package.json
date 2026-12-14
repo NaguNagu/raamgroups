@@ -19,7 +19,7 @@
     "ag-grid-react": "latest",
     "firebase": "^13.0.0",
     "jose": "^6.2.12",
-    "next": "latest",
+    "next": "^16.5.1",
     "react": "latest",
     "react-dom": "latest",
     "zod": "latest"
