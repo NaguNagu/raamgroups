@@ -1,10 +1,11 @@
 "use client";
 import Link from "next/link";
+import { WhatsappLogo } from "@phosphor-icons/react";
 import { useShop, ProductCard } from "./shop";
 import { ProductImage } from "./ui";
 import { money, storefrontPrice } from "@/lib/domain";
 export function ProductDetail({ id }: { id: string }) {
-  const { products, add } = useShop();
+  const { products, add, settings } = useShop();
   const p = products.find((p) => p.id === id);
   if (!p)
     return (
@@ -39,13 +40,24 @@ export function ProductDetail({ id }: { id: string }) {
               ? " · GST and delivery confirmed with your order."
               : ""}
           </p>
-          <button
-            className="btn primary"
-            disabled={!p.sample && p.stock <= 0}
-            onClick={() => add(p)}
-          >
-            Add to cart →
-          </button>
+          <div className="detail-actions">
+            <button
+              className="btn primary"
+              disabled={!p.sample && p.stock <= 0}
+              onClick={() => add(p)}
+            >
+              Add to cart →
+            </button>
+            <a
+              className="btn outline"
+              href={`https://wa.me/${settings.whatsapp}?text=${encodeURIComponent(`Hello Sri Raam Rope Merchants, I would like to know more about: ${p.name}`)}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <WhatsappLogo size={20} />
+              Ask on WhatsApp
+            </a>
+          </div>
           <div className="detail-note">
             <strong>A little guidance goes a long way.</strong>
             <p>

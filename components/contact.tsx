@@ -118,6 +118,7 @@ export function Contact() {
             <input
               name="phone"
               type="tel"
+              inputMode="numeric"
               required
               pattern="[6-9][0-9]{9}"
               maxLength={10}

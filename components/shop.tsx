@@ -111,7 +111,7 @@ export function Brand() {
   );
 }
 export function Header() {
-  const { cart, setCartOpen } = useShop();
+  const { cart, setCartOpen, settings } = useShop();
   const [menu, setMenu] = useState(false);
   return (
     <>
@@ -171,6 +171,21 @@ export function Header() {
             </Link>
           ))}
         </nav>
+        <div className="mobile-nav-contact">
+          <a className="btn outline" href={`tel:+91${settings.phone}`}>
+            <Phone size={20} />
+            Call us
+          </a>
+          <a
+            className="btn primary"
+            href={`https://wa.me/${settings.whatsapp}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <WhatsappLogo size={20} />
+            WhatsApp
+          </a>
+        </div>
       </Drawer>
       <CartDrawer />
     </>
@@ -254,6 +269,8 @@ export function CartDrawer() {
                     <input
                       aria-label={`Quantity for ${p.name}`}
                       type="number"
+                      inputMode="numeric"
+                      onFocus={(e) => e.target.select()}
                       min="1"
                       max="100000"
                       value={q}
@@ -281,6 +298,14 @@ export function CartDrawer() {
                 </button>
               </div>
             ))}
+            <button
+              type="button"
+              className="text-link cart-continue"
+              onClick={() => setCartOpen(false)}
+            >
+              <Plus size={16} />
+              Add more products
+            </button>
           </div>
           <form className="cart-checkout" onSubmit={order}>
             <div className="total-row">

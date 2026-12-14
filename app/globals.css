@@ -2407,3 +2407,528 @@ textarea {
     width: 42px;
   }
 }
+
+/* Shared helpers */
+.help-text {
+  font-size: 13px;
+  color: var(--muted);
+}
+.help-text a {
+  color: var(--forest-700);
+  font-weight: 600;
+  text-decoration: underline;
+}
+.panel > .help-text {
+  padding: 18px 20px 0;
+}
+.password-field {
+  position: relative;
+  display: block;
+}
+.password-field input {
+  padding-right: 48px;
+}
+.password-field button {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 46px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+.detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.cart-continue {
+  margin-top: 8px;
+  min-height: 44px;
+}
+.team-member {
+  padding: 18px;
+}
+.team-member .btn {
+  margin-top: 12px;
+}
+.mobile-nav-contact {
+  padding: 0 25px 25px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.product-card {
+  display: flex;
+  flex-direction: column;
+}
+.product-card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.product-bottom {
+  margin-top: auto;
+}
+
+/* Phone comfort pass: readable text, 44px touch targets, no sideways forms.
+   Limited to screens so printed bills keep their own sizes. */
+@media screen and (max-width: 760px) {
+  /* iPhones zoom the page when a focused field is smaller than 16px. */
+  input,
+  select,
+  textarea,
+  .billing-customer input,
+  .billing-customer select,
+  .admin-filters input,
+  .admin-filters select,
+  .bill-editor input,
+  .bill-editor select,
+  .quantity input {
+    font-size: 16px;
+  }
+  input:not([type="checkbox"]),
+  select,
+  .billing-customer input,
+  .billing-customer select,
+  .admin-filters input,
+  .admin-filters select,
+  .bill-editor input,
+  .bill-editor select {
+    height: auto;
+    min-height: 46px;
+  }
+  /* Safari otherwise lets date fields grow wider than their column. */
+  input[type="date"] {
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+  .check-label {
+    min-height: 44px;
+  }
+
+  /* Text */
+  .announcement,
+  .hero-copy .eyebrow,
+  .page-intro .eyebrow,
+  .category-card small,
+  .product-card-body > small,
+  .catalogue-note,
+  .catalogue-meta,
+  .breadcrumb,
+  .trust-band small,
+  .footer-bottom,
+  .cart-checkout > small,
+  .quantity span,
+  .demo-notice,
+  .admin-page-head .small,
+  .stat > span,
+  .stat small,
+  .badge,
+  .admin-topbar .badge,
+  .sidebar-label,
+  .sidebar-bottom small,
+  .bill-totals > div:first-child,
+  .tax-split {
+    font-size: 12px;
+  }
+  .hero-copy .eyebrow {
+    letter-spacing: 0.1em;
+  }
+  .hero-copy p,
+  .page-intro p,
+  .section-title p,
+  .heritage-copy p,
+  .about-story p,
+  .values p {
+    font-size: 15px;
+  }
+  .hero-contact,
+  .hero-actions .btn,
+  .quick-start .btn,
+  .admin-filters .btn {
+    font-size: 14px;
+  }
+  .section-row p,
+  .section-row > .text-link,
+  .product-bottom,
+  .add-button,
+  .category-tabs button,
+  .panel-head .text-link,
+  .admin-page-head p,
+  .admin-filters label,
+  .billing-customer label,
+  .settings-form label,
+  .billing-lower > div:first-child > p {
+    font-size: 13px;
+  }
+
+  /* Storefront */
+  .cart-button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .hero-contact,
+  .section-row > .text-link,
+  .heritage-copy .text-link,
+  .contact-line a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .section-row > .text-link {
+    padding-top: 0;
+  }
+  .contact-line a {
+    display: flex;
+    font-size: 16px;
+  }
+  .contact-line .text-link {
+    margin-top: 0;
+  }
+  .contact-line {
+    margin: 20px 0;
+  }
+  .contact-grid .btn,
+  .visit-strip .btn,
+  .about-story .btn {
+    width: 100%;
+  }
+  .contact-grid > div > .small {
+    margin-top: 12px;
+  }
+  .category-tabs {
+    position: relative;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 18px -18px;
+    padding: 2px 18px;
+    scrollbar-width: none;
+  }
+  .category-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .category-tabs button {
+    flex-shrink: 0;
+    font-size: 14px;
+    background: #fff;
+  }
+  .page-intro {
+    padding-block: 30px 24px;
+  }
+  .page-intro h1 {
+    font-size: 38px;
+  }
+  .search-field svg {
+    top: 14px;
+  }
+  .product-card .photo-pending {
+    height: 120px;
+  }
+  .detail-grid > .photo-pending {
+    height: 190px;
+  }
+  .detail-grid h1 {
+    font-size: 34px;
+    overflow-wrap: anywhere;
+  }
+  .product-card h3 {
+    overflow-wrap: anywhere;
+  }
+  .product-bottom {
+    align-items: stretch;
+  }
+  .add-button {
+    justify-content: center;
+    font-size: 14px;
+  }
+  .detail-actions .btn {
+    width: 100%;
+  }
+  .footer-grid a:not(.brand),
+  .footer-grid p,
+  .footer-grid > div:last-child a {
+    font-size: 14px;
+  }
+  .footer-grid > div {
+    gap: 4px;
+  }
+  .footer-grid a:not(.brand) {
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    overflow-wrap: anywhere;
+  }
+  .footer-grid > div:last-child a {
+    align-items: center;
+  }
+
+  /* Owner workspace */
+  .topbar-prefix {
+    display: none;
+  }
+  .admin-topbar .topbar-tab {
+    color: var(--ink);
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .admin-topbar .badge {
+    white-space: nowrap;
+  }
+  .admin-sidebar {
+    overflow-y: auto;
+  }
+  .admin-sidebar nav button,
+  .sidebar-bottom a,
+  .sidebar-bottom button {
+    min-height: 44px;
+  }
+  .sidebar-bottom {
+    gap: 4px;
+  }
+  .admin-page-head {
+    margin-bottom: 18px;
+    gap: 12px;
+  }
+  .admin-page-head > .btn,
+  .settings-form .btn,
+  .quick-start .btn,
+  .billing-lower > div:first-child > .btn {
+    width: 100%;
+  }
+  .stat strong {
+    font-size: 20px;
+    overflow-wrap: anywhere;
+  }
+  .stat {
+    padding: 14px;
+    gap: 6px;
+  }
+  .mobile-records .empty {
+    padding: 36px 20px;
+  }
+  .mobile-records article > div {
+    font-size: 14px;
+  }
+  .mobile-records article > button.text-link {
+    min-height: 44px;
+  }
+  .mobile-records .record-card {
+    padding: 0;
+  }
+  .mobile-records .record-card > button {
+    width: 100%;
+    margin: 0;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    text-align: left;
+    font-size: 14px;
+  }
+  .mobile-records .record-card > button:active {
+    background: #f0f5ec;
+  }
+  .mobile-records .record-card .record-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 0;
+  }
+  .mobile-records .record-card .record-top > strong {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .mobile-records .record-card .record-top > :last-child {
+    flex-shrink: 0;
+  }
+  .record-sub {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .mobile-records .record-card:has(.record-actions) {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .record-message {
+    font-size: 14px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .mobile-records .record-card .record-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 0;
+  }
+  .show-more {
+    padding: 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-align: center;
+    font-size: 13px;
+  }
+
+  /* Bill items: one card per item instead of a sideways table. */
+  .billing-customer label:nth-child(1),
+  .billing-customer label:nth-child(n + 4) {
+    grid-column: 1 / -1;
+  }
+  .bill-totals {
+    font-size: 15px;
+  }
+
+  /* Drawers and bill preview */
+  .drawer-body.form-stack > .btn.full {
+    position: sticky;
+    bottom: 12px;
+    box-shadow: 0 0 0 12px var(--cream);
+  }
+  .print-actions .btn {
+    flex: 1;
+  }
+  .invoice,
+  .invoice p,
+  .invoice-header > strong,
+  .invoice-summary > p,
+  .invoice-footer {
+    font-size: 12px;
+  }
+  .invoice {
+    overflow-x: auto;
+  }
+  .invoice table {
+    font-size: 11px;
+  }
+  .invoice small {
+    font-size: 10px;
+  }
+  .invoice th,
+  .invoice td {
+    padding: 8px 3px;
+  }
+  .invoice-summary .grand-total {
+    font-size: 15px;
+  }
+}
+.contact-line > svg {
+  flex-shrink: 0;
+}
+.admin-filters.panel {
+  margin-bottom: 16px;
+}
+@media screen and (max-width: 760px) {
+  input,
+  select,
+  textarea {
+    font-weight: 400;
+  }
+  .form-grid {
+    align-items: end;
+  }
+  .invoice-meta > div:last-child {
+    flex-shrink: 0;
+  }
+}
+.credits-page {
+  padding-block: clamp(32px, 8vw, 80px);
+}
+.credits-page h1 {
+  margin: 20px 0;
+  font-size: clamp(34px, 5.3vw, 60px);
+}
+.credits-page li {
+  margin-bottom: 10px;
+}
+.credits-page li a {
+  text-decoration: underline;
+}
+@media screen and (max-width: 1100px) {
+  .bill-table-wrap {
+    overflow: visible;
+    border-top: 1px solid var(--border);
+  }
+  .bill-editor {
+    display: block;
+    min-width: 0;
+  }
+  .bill-editor thead {
+    display: none;
+  }
+  .bill-editor tbody {
+    display: block;
+  }
+  .bill-editor tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 14px;
+    padding: 12px 16px 16px;
+    border-bottom: 8px solid var(--product-bg);
+  }
+  .bill-editor tr td:nth-child(n) {
+    display: block;
+    width: auto;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .bill-editor td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .bill-editor .line-no {
+    align-self: center;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .bill-editor .line-no::before {
+    content: "Item ";
+    display: inline;
+    font-size: inherit;
+  }
+  .bill-editor .line-remove {
+    grid-area: 1 / 2;
+    justify-self: end;
+  }
+  .bill-editor .line-remove::before {
+    display: none;
+  }
+  .bill-editor .remove-line {
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 26px;
+  }
+  .bill-editor td:nth-child(2) {
+    grid-column: 1 / -1;
+  }
+  .bill-editor .money {
+    font-size: 18px;
+    font-weight: 600;
+  }
+}
+@media screen and (max-width: 360px) {
+  .header-inner {
+    gap: 8px;
+  }
+  .header-actions {
+    gap: 0;
+  }
+  .brand strong {
+    font-size: 19px;
+  }
+  .brand small {
+    font-size: 7px;
+  }
+}

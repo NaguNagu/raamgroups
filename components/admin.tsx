@@ -1,5 +1,11 @@
 "use client";
-import { useState, useEffect, type FormEvent } from "react";
+import {
+  useState,
+  useEffect,
+  useRef,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import Link from "next/link";
 import { useAdminSession, type SessionInfo } from "@/lib/use-admin-session";
 import { TeamSettings } from "./team-settings";
@@ -34,6 +40,8 @@ import {
   ArrowRight,
   Storefront,
   PencilSimple,
+  Phone,
+  WhatsappLogo,
 } from "@phosphor-icons/react";
 import {
   initialStore,
@@ -48,6 +56,7 @@ import {
   type Product,
   type Line,
   type Bill,
+  type Enquiry,
   type Settings,
 } from "@/lib/domain";
 import {
@@ -57,7 +66,7 @@ import {
   saveError,
 } from "@/lib/validation";
 import { Brand } from "./shop";
-import { Drawer, Empty } from "./ui";
+import { Drawer, Empty, PasswordInput } from "./ui";
 ModuleRegistry.registerModules([AllCommunityModule]);
 const gridTheme = themeQuartz.withParams({
   accentColor: "#3f7334",
@@ -75,46 +84,76 @@ export function DataGrid({
   rows,
   columns,
   onRow,
+  card,
 }: {
   rows: Record<string, unknown>[];
   columns: ColDef[];
   onRow?: (data: any) => void;
+  /** Compact phone layout for a record; without it every column is listed. */
+  card?: (data: any) => ReactNode;
 }) {
+  const [shown, setShown] = useState(20);
   return (
     <>
       <div className="mobile-records">
         {rows.length ? (
-          rows.map((row, n) => (
-            <article key={String(row.id || n)}>
-              {columns
-                .filter((c) => c.field)
-                .map((c) => {
-                  const value = row[c.field!];
-                  const Renderer = c.cellRenderer;
-                  return (
-                    <div key={c.field}>
-                      <span>{c.headerName || c.field}</span>
-                      <strong>
-                        {Renderer ? (
-                          <Renderer data={row} value={value} />
-                        ) : typeof c.valueFormatter === "function" ? (
-                          c.valueFormatter({ value, data: row } as any)
-                        ) : (
-                          String(value ?? "—")
-                        )}
-                      </strong>
-                    </div>
-                  );
-                })}
-              {onRow && (
-                <button className="text-link" onClick={() => onRow(row)}>
-                  Open record →
-                </button>
-              )}
-            </article>
-          ))
+          rows.slice(0, shown).map((row, n) =>
+            card ? (
+              <article key={String(row.id || n)} className="record-card">
+                {onRow ? (
+                  <button type="button" onClick={() => onRow(row)}>
+                    {card(row)}
+                  </button>
+                ) : (
+                  card(row)
+                )}
+              </article>
+            ) : (
+              <article key={String(row.id || n)}>
+                {columns
+                  .filter((c) => c.field)
+                  .map((c) => {
+                    const value = row[c.field!];
+                    const Renderer = c.cellRenderer;
+                    return (
+                      <div key={c.field}>
+                        <span>{c.headerName || c.field}</span>
+                        <strong>
+                          {Renderer ? (
+                            <Renderer data={row} value={value} />
+                          ) : typeof c.valueFormatter === "function" ? (
+                            c.valueFormatter({ value, data: row } as any)
+                          ) : (
+                            String(value ?? "—")
+                          )}
+                        </strong>
+                      </div>
+                    );
+                  })}
+                {onRow && (
+                  <button className="text-link" onClick={() => onRow(row)}>
+                    Open record →
+                  </button>
+                )}
+              </article>
+            ),
+          )
         ) : (
           <Empty title="No records to display" />
+        )}
+        {rows.length > shown && (
+          <div className="show-more">
+            <span className="muted">
+              Showing {shown} of {rows.length}
+            </span>
+            <button
+              type="button"
+              className="btn outline"
+              onClick={() => setShown((n) => n + 20)}
+            >
+              Show more
+            </button>
+          </div>
         )}
       </div>
       <div className="data-grid">
@@ -154,6 +193,14 @@ export function Admin({ demo = false }: { demo?: boolean }) {
   const [busy, setBusy] = useState(false);
   const [product, setProduct] = useState<Product | null>(null);
   const [viewBill, setViewBill] = useState<Bill | null>(null);
+  const messages = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [tab]);
+  useEffect(() => {
+    // Save buttons sit below long forms, so bring the result into view.
+    if (error || notice) messages.current?.scrollIntoView({ block: "center" });
+  }, [error, notice]);
   useEffect(() => {
     if (
       new URLSearchParams(window.location.search).get("reason") === "inactive"
@@ -288,9 +335,8 @@ export function Admin({ demo = false }: { demo?: boolean }) {
           </label>
           <label>
             Password
-            <input
+            <PasswordInput
               name="password"
-              type="password"
               autoComplete="current-password"
               required
               maxLength={256}
@@ -456,7 +502,11 @@ export function Admin({ demo = false }: { demo?: boolean }) {
             <List size={24} />
           </button>
           <span>
-            Store management <span className="muted">/ {tab}</span>
+            <span className="topbar-prefix">Store management </span>
+            <span className="muted topbar-tab">
+              <span className="topbar-prefix">/ </span>
+              {tab}
+            </span>
           </span>
           <div>
             <span className="badge">
@@ -513,16 +563,18 @@ export function Admin({ demo = false }: { demo?: boolean }) {
               </button>
             )}
           </div>
-          {error && (
-            <p className="error notice" role="alert">
-              {error}
-            </p>
-          )}
-          {notice && (
-            <p className="success notice" role="status">
-              {notice}
-            </p>
-          )}
+          <div ref={messages} className="admin-messages">
+            {error && (
+              <p className="error notice" role="alert">
+                {error}
+              </p>
+            )}
+            {notice && (
+              <p className="success notice" role="status">
+                {notice}
+              </p>
+            )}
+          </div>
           {tab === "Overview" && (
             <>
               <div className="stats-grid">
@@ -606,6 +658,53 @@ export function Admin({ demo = false }: { demo?: boolean }) {
             <div className="panel">
               <DataGrid
                 rows={store.enquiries as unknown as Record<string, unknown>[]}
+                card={(e: Enquiry) => (
+                  <>
+                    <div className="record-top">
+                      <strong>{e.name}</strong>
+                      <span className="record-sub">
+                        {new Date(e.date).toLocaleString("en-IN", {
+                          timeZone: "Asia/Kolkata",
+                          dateStyle: "medium",
+                          timeStyle: "short",
+                        })}
+                      </span>
+                    </div>
+                    <span className="record-sub">+91 {e.phone}</span>
+                    <p className="record-message">{e.message}</p>
+                    <div className="record-actions">
+                      <a className="btn outline" href={`tel:+91${e.phone}`}>
+                        <Phone size={18} />
+                        Call
+                      </a>
+                      <a
+                        className="btn primary"
+                        href={`https://wa.me/91${e.phone}`}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        <WhatsappLogo size={18} />
+                        WhatsApp
+                      </a>
+                    </div>
+                    <label>
+                      Status
+                      <select
+                        value={e.status}
+                        onChange={(event) =>
+                          save("enquiry-status", {
+                            id: e.id,
+                            status: event.target.value,
+                          })
+                        }
+                      >
+                        <option value="new">New</option>
+                        <option value="contacted">Contacted</option>
+                        <option value="closed">Closed</option>
+                      </select>
+                    </label>
+                  </>
+                )}
                 columns={[
                   {
                     field: "date",
@@ -733,6 +832,22 @@ function BillGrid({
     <DataGrid
       rows={bills as unknown as Record<string, unknown>[]}
       onRow={onSelect}
+      card={(b: Bill) => (
+        <>
+          <span className="record-top">
+            <strong>{b.customer}</strong>
+            <strong>{money(b.total)}</strong>
+          </span>
+          <span className="record-top">
+            <span className="record-sub">
+              {b.number} · {b.date}
+            </span>
+            <span className={`badge ${b.status === "unpaid" ? "warning" : ""}`}>
+              {b.status}
+            </span>
+          </span>
+        </>
+      )}
       columns={[
         { field: "number", headerName: "Bill no." },
         { field: "date" },
@@ -812,6 +927,28 @@ function Inventory({
           ) as unknown as Record<string, unknown>[]
         }
         onRow={onEdit}
+        card={(p: Product) => (
+          <>
+            <span className="record-top">
+              <strong>{p.name}</strong>
+              <PencilSimple size={18} />
+            </span>
+            <span className="record-sub">
+              {p.category} · GST {p.gst}%
+            </span>
+            <span className="record-top">
+              <span>
+                {p.sample || !p.price ? "No price" : money(p.price)} · Stock{" "}
+                {p.stock} {p.unit === "unconfirmed" ? "(no unit)" : p.unit}
+              </span>
+              <span
+                className={`badge ${p.active || p.sample ? "" : "warning"}`}
+              >
+                {p.sample ? "Indicative" : p.active ? "Published" : "Hidden"}
+              </span>
+            </span>
+          </>
+        )}
         columns={[
           { field: "name", headerName: "Product", flex: 2 },
           { field: "category", flex: 1.5 },
@@ -862,9 +999,9 @@ function Inventory({
         ]}
       />
       <p className="small muted panel-foot">
-        Click a row to edit. Negative stock includes balances from the supplied
-        report and requires reconciliation. Hidden items with missing stock or
-        units need review before publishing.
+        Select a product to edit. Negative stock includes balances from the
+        supplied report and requires reconciliation. Hidden items with missing
+        stock or units need review before publishing.
       </p>
     </div>
   );
@@ -971,6 +1108,8 @@ function ProductForm({
           <input
             name="price"
             type="number"
+            inputMode="decimal"
+            onFocus={(e) => e.target.select()}
             defaultValue={p.price / 100}
             min="0"
             step="0.01"
@@ -1256,8 +1395,8 @@ function Billing({
             <tbody>
               {items.map((item, i) => (
                 <tr key={i}>
-                  <td>{i + 1}</td>
-                  <td>
+                  <td className="line-no">{i + 1}</td>
+                  <td data-label="Item name">
                     <input
                       aria-label={`Item ${i + 1} name`}
                       list={`product-options-${i}`}
@@ -1291,10 +1430,12 @@ function Billing({
                       ))}
                     </datalist>
                   </td>
-                  <td>
+                  <td data-label="Qty">
                     <input
                       aria-label={`Item ${i + 1} quantity`}
                       type="number"
+                      inputMode="decimal"
+                      onFocus={(e) => e.target.select()}
                       min="0.001"
                       step="0.001"
                       required
@@ -1304,7 +1445,7 @@ function Billing({
                       }
                     />
                   </td>
-                  <td>
+                  <td data-label="Unit">
                     <select
                       aria-label={`Item ${i + 1} unit`}
                       value={item.unit}
@@ -1315,10 +1456,12 @@ function Billing({
                       ))}
                     </select>
                   </td>
-                  <td>
+                  <td data-label="Price ₹">
                     <input
                       aria-label={`Item ${i + 1} price`}
                       type="number"
+                      inputMode="decimal"
+                      onFocus={(e) => e.target.select()}
                       min="0"
                       step="0.01"
                       required
@@ -1330,7 +1473,7 @@ function Billing({
                       }
                     />
                   </td>
-                  <td>
+                  <td data-label="GST %">
                     <select
                       aria-label={`Item ${i + 1} GST rate`}
                       value={item.gst}
@@ -1348,7 +1491,7 @@ function Billing({
                         : `${item.gst}% I`}
                     </small>
                   </td>
-                  <td>
+                  <td data-label="HSN">
                     <input
                       aria-label={`Item ${i + 1} HSN`}
                       value={item.hsn}
@@ -1356,10 +1499,10 @@ function Billing({
                       onChange={(e) => change(i, { hsn: e.target.value })}
                     />
                   </td>
-                  <td className="money">
+                  <td className="money" data-label="Amount">
                     {money(calculate([item], state).total)}
                   </td>
-                  <td>
+                  <td className="line-remove">
                     <button
                       type="button"
                       className="remove-line"
@@ -1450,7 +1593,7 @@ function Billing({
       <div className="panel">
         <div className="panel-head">
           <h2>{kind === "sale" ? "Sales bills" : "Purchase history"}</h2>
-          <span className="small muted">Click a bill to view or print</span>
+          <span className="small muted">Select a bill to view or print</span>
         </div>
         <BillGrid
           bills={store.bills.filter((b) => b.kind === kind)}
@@ -2043,9 +2186,8 @@ function PasswordSettings({ demo }: { demo: boolean }) {
             <div className="form-grid">
               <label>
                 Current password
-                <input
+                <PasswordInput
                   name="currentPassword"
-                  type="password"
                   autoComplete="current-password"
                   required
                   disabled={busy}
@@ -2053,9 +2195,8 @@ function PasswordSettings({ demo }: { demo: boolean }) {
               </label>
               <label>
                 New password
-                <input
+                <PasswordInput
                   name="newPassword"
-                  type="password"
                   autoComplete="new-password"
                   minLength={8}
                   required
@@ -2064,9 +2205,8 @@ function PasswordSettings({ demo }: { demo: boolean }) {
               </label>
               <label>
                 Confirm new password
-                <input
+                <PasswordInput
                   name="confirmPassword"
-                  type="password"
                   autoComplete="new-password"
                   minLength={8}
                   required

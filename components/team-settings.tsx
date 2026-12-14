@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { authFetch, createTeamLogin } from "@/lib/firebase-client";
 import type { TeamMember } from "@/lib/access";
+import { PasswordInput } from "./ui";
 export function TeamSettings({ demo }: { demo: boolean }) {
   const [members, setMembers] = useState<TeamMember[]>([]),
     [email, setEmail] = useState(""),
@@ -99,8 +100,7 @@ export function TeamSettings({ demo }: { demo: boolean }) {
               </label>
               <label>
                 Initial password
-                <input
-                  type="password"
+                <PasswordInput
                   name="password"
                   required
                   minLength={8}
@@ -111,8 +111,7 @@ export function TeamSettings({ demo }: { demo: boolean }) {
               </label>
               <label>
                 Confirm password
-                <input
-                  type="password"
+                <PasswordInput
                   name="confirm"
                   required
                   minLength={8}
@@ -129,7 +128,7 @@ export function TeamSettings({ demo }: { demo: boolean }) {
           {members.length ? (
             <div className="form-stack" style={{ marginTop: 24 }}>
               {members.map((member) => (
-                <div className="panel" key={member.uid}>
+                <div className="panel team-member" key={member.uid}>
                   <strong>{member.name}</strong>
                   <p>
                     {member.email} · {member.active ? "Active" : "Inactive"}

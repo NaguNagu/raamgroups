@@ -1,7 +1,7 @@
 import Link from "next/link";
 export default function Credits() {
   return (
-    <main className="shell" style={{ paddingBlock: 80 }}>
+    <main className="shell credits-page">
       <Link href="/products">← Back to products</Link>
       <h1>Product photograph credits</h1>
       <p>

@@ -1,7 +1,13 @@
 "use client";
 import * as Dialog from "@radix-ui/react-dialog";
-import { X, ArrowRight, ShoppingBag } from "@phosphor-icons/react";
-import type { ReactNode } from "react";
+import {
+  X,
+  ArrowRight,
+  ShoppingBag,
+  Eye,
+  EyeSlash,
+} from "@phosphor-icons/react";
+import { useState, type ComponentProps, type ReactNode } from "react";
 export function Drawer({
   open,
   onClose,
@@ -45,18 +51,21 @@ export function ProductImage({
   if (!image)
     return (
       <div
-        className={`product-photo ${className}`}
+        className={`product-photo photo-pending ${className}`}
         role="img"
         aria-label={`${name} — photo coming soon`}
         style={{
           display: "grid",
           placeItems: "center",
+          textAlign: "center",
+          padding: 8,
+          lineHeight: 1.4,
           background: "#f4f2e9",
           color: "#687361",
           fontSize: "0.85rem",
         }}
       >
-        Product photo coming soon
+        Photo coming soon
       </div>
     );
   if (
@@ -83,6 +92,22 @@ export function ProductImage({
       aria-label={`${name} — representative image from our business poster`}
       className={`product-photo poster-crop crop-${image} ${className}`}
     />
+  );
+}
+export function PasswordInput(props: Omit<ComponentProps<"input">, "type">) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <span className="password-field">
+      <input {...props} type={visible ? "text" : "password"} />
+      <button
+        type="button"
+        aria-label={visible ? "Hide password" : "Show password"}
+        aria-pressed={visible}
+        onClick={() => setVisible((v) => !v)}
+      >
+        {visible ? <EyeSlash size={20} /> : <Eye size={20} />}
+      </button>
+    </span>
   );
 }
 export function Empty({
