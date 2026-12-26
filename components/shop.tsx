@@ -31,6 +31,7 @@ import {
   type Settings,
 } from "@/lib/domain";
 import { Drawer, ProductImage, Empty, Arrow } from "./ui";
+import { InstallApp } from "./install-app";
 type CartItem = { product: Product; quantity: number };
 const Context = createContext<ReturnType<typeof useShopState> | null>(null);
 function useShopState() {
@@ -185,6 +186,7 @@ export function Header() {
             <WhatsappLogo size={20} />
             WhatsApp
           </a>
+          <InstallApp className="btn outline install-wide" />
         </div>
       </Drawer>
       <CartDrawer />
@@ -432,6 +434,7 @@ export function Footer() {
           <Link href="/products">Our products</Link>
           <Link href="/contact">Visit & contact</Link>
           <Link href="/admin">Business login</Link>
+          <InstallApp className="footer-install" />
         </div>
         <div>
           <h4>Our collection</h4>

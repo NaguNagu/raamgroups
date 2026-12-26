@@ -2932,3 +2932,85 @@ textarea {
     font-size: 7px;
   }
 }
+
+/* Install app */
+.install-wide {
+  grid-column: 1 / -1;
+}
+.footer-install {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0;
+  color: var(--forest-700);
+  font-weight: 600;
+}
+.install-help {
+  line-height: 1.7;
+}
+.install-help ol {
+  margin: 18px 0;
+  padding-left: 22px;
+  list-style: decimal;
+}
+.install-help li {
+  margin-bottom: 12px;
+}
+
+/* Sideways phones are too short for the whole menu, so it must scroll. */
+@media screen {
+  .admin-sidebar {
+    overflow-y: auto;
+  }
+  .admin-sidebar .brand,
+  .admin-sidebar nav,
+  .admin-sidebar .sidebar-bottom {
+    flex-shrink: 0;
+  }
+}
+@media screen and (max-height: 520px) {
+  .admin-sidebar .brand {
+    margin-bottom: 14px;
+  }
+  .admin-sidebar .sidebar-bottom {
+    padding-top: 14px;
+  }
+}
+
+/* Tablets: finger-sized controls and readable small text. */
+@media screen and (min-width: 761px) and (max-width: 1100px),
+  screen and (min-width: 761px) and (pointer: coarse) {
+  input:not([type="checkbox"]):not([class*="ag-"]),
+  select,
+  .billing-customer input,
+  .billing-customer select,
+  .admin-filters input,
+  .admin-filters select,
+  .bill-editor input,
+  .bill-editor select {
+    height: auto;
+    min-height: 44px;
+    font-size: 16px;
+  }
+  .category-tabs button,
+  .cart-button,
+  .add-button,
+  .admin-sidebar nav button,
+  .sidebar-bottom a,
+  .sidebar-bottom button {
+    min-height: 44px;
+  }
+  .category-tabs button,
+  .add-button {
+    font-size: 14px;
+  }
+  .sidebar-bottom {
+    gap: 4px;
+  }
+  .product-card-body > small,
+  .product-bottom,
+  .catalogue-meta {
+    font-size: 13px;
+  }
+}

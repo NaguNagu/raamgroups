@@ -67,6 +67,7 @@ import {
   saveError,
 } from "@/lib/validation";
 import { Brand } from "./shop";
+import { InstallApp } from "./install-app";
 import { Drawer, Empty, PasswordInput } from "./ui";
 ModuleRegistry.registerModules([AllCommunityModule]);
 const gridTheme = themeQuartz.withParams({
@@ -395,6 +396,7 @@ export function Admin({ demo = false }: { demo?: boolean }) {
               default password is enabled.
             </p>
           )}
+          <InstallApp className="btn outline full" />
           <Link className="text-link" href="/admin/demo">
             Explore the admin demo →
           </Link>
@@ -464,6 +466,7 @@ export function Admin({ demo = false }: { demo?: boolean }) {
           ))}
         </nav>
         <div className="sidebar-bottom">
+          <InstallApp />
           <Link href="/" target="_blank">
             <Storefront size={20} />
             View storefront
