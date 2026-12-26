@@ -5,6 +5,7 @@ import {
   calculate,
   initialStore,
   recordBill,
+  billLines,
   whatsappMessage,
   type Line,
 } from "../lib/domain";
@@ -161,4 +162,60 @@ test("WhatsApp includes customer identity and quantity without invented price", 
 test("enquiry report dates follow India time across UTC midnight", () => {
   assert.equal(today(new Date("2026-10-16T20:00:00Z")), "2026-10-17");
   assert.equal(today(new Date("2026-10-16T18:29:00Z")), "2026-10-16");
+});
+
+const blank: Line = {
+  name: "",
+  quantity: 1,
+  price: 0,
+  gst: 0,
+  unit: "piece",
+  hsn: "",
+};
+const blankSale = () => ({
+  ...input(),
+  date: "",
+  customer: "",
+  phone: "",
+  address: "",
+  items: [{ ...blank }],
+});
+test("a sales bill saves with every detail left blank and leaves stock alone", () => {
+  const s = structuredClone(initialStore);
+  const before = structuredClone(s.products);
+  const bill = recordBill(s, billSchema.parse(blankSale()));
+  assert.equal(bill.customer, "Walk-in customer");
+  assert.equal(bill.date, today());
+  assert.equal(bill.items[0].name, "Unnamed item");
+  assert.equal(bill.total, 0);
+  assert.deepEqual(s.products, before);
+});
+test("an unnamed item with a price is still charged", () => {
+  const s = structuredClone(initialStore);
+  const items = billLines([{ ...blank, quantity: NaN, price: 5000 }]);
+  const bill = recordBill(s, billSchema.parse({ ...blankSale(), items }));
+  assert.equal(bill.total, 5000);
+  assert.equal(s.products.length, initialStore.products.length);
+});
+test("empty extra rows are dropped and blank numbers get defaults", () => {
+  const lines = billLines([
+    { ...line },
+    { ...blank, quantity: NaN, price: NaN },
+  ]);
+  assert.deepEqual(lines, [line]);
+  assert.deepEqual(billLines([{ ...blank, quantity: NaN, price: NaN }]), [
+    blank,
+  ]);
+});
+test("purchases still need a vendor and item names", () => {
+  const purchase = { ...input(), kind: "purchase" as const };
+  assert.equal(billSchema.safeParse(purchase).success, true);
+  assert.equal(
+    billSchema.safeParse({ ...purchase, customer: " " }).success,
+    false,
+  );
+  assert.equal(
+    billSchema.safeParse({ ...purchase, items: [{ ...blank }] }).success,
+    false,
+  );
 });

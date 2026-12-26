@@ -48,6 +48,7 @@ import {
   calculate,
   money,
   recordBill,
+  billLines,
   periodStart,
   today,
   categories,
@@ -1298,7 +1299,9 @@ function Billing({
   const [requestId, setRequestId] = useState(() => crypto.randomUUID());
   const [state, setState] = useState("Tamil Nadu");
   const [error, setError] = useState("");
-  const totals = calculate(items, state);
+  const isPurchase = kind === "purchase";
+  const lines = billLines(items);
+  const totals = calculate(lines, state);
   const change = (i: number, patch: Partial<Line>) =>
     setItems((rows) => rows.map((r, n) => (i === n ? { ...r, ...patch } : r)));
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -1306,7 +1309,15 @@ function Billing({
     setError("");
     const form = e.currentTarget;
     const data = Object.fromEntries(new FormData(form));
-    const ok = await onSave({ ...data, kind, state, items, requestId });
+    if (
+      !isPurchase &&
+      !data.customer &&
+      totals.total === 0 &&
+      lines.every((i) => !i.name.trim()) &&
+      !window.confirm("This bill is empty. Save it anyway?")
+    )
+      return;
+    const ok = await onSave({ ...data, kind, state, items: lines, requestId });
     if (ok) {
       setRequestId(crypto.randomUUID());
       setItems([blankLine()]);
@@ -1326,16 +1337,19 @@ function Billing({
             {state === "Tamil Nadu" ? "CGST + SGST" : "IGST"}
           </span>
         </div>
+        {!isPurchase && (
+          <p className="help-text">
+            All details are optional. Leave anything blank and save.
+          </p>
+        )}
         <div className="form-grid billing-customer">
           <label>
             {kind === "sale" ? "Customer name" : "Vendor name"}
             <input
               name="customer"
-              required
+              required={isPurchase}
               maxLength={200}
-              placeholder={
-                kind === "sale" ? "Customer / walk-in name" : "Supplier name"
-              }
+              placeholder={kind === "sale" ? "Optional" : "Supplier name"}
             />
           </label>
           <label>
@@ -1349,7 +1363,12 @@ function Billing({
           </label>
           <label>
             Date
-            <input type="date" name="date" defaultValue={today()} required />
+            <input
+              type="date"
+              name="date"
+              defaultValue={today()}
+              required={isPurchase}
+            />
           </label>
           <label>
             Place of supply
@@ -1361,11 +1380,7 @@ function Billing({
           </label>
           <label>
             Address
-            <input
-              name="address"
-              maxLength={1000}
-              placeholder="Customer or vendor address"
-            />
+            <input name="address" maxLength={1000} placeholder="Optional" />
           </label>
           <label>
             {kind === "sale" ? "Customer" : "Vendor"} GSTIN
@@ -1401,7 +1416,7 @@ function Billing({
                       aria-label={`Item ${i + 1} name`}
                       list={`product-options-${i}`}
                       value={item.name}
-                      required
+                      required={isPurchase}
                       onChange={(e) => {
                         const p = store.products.find(
                           (p) => p.name === e.target.value,
@@ -1438,10 +1453,15 @@ function Billing({
                       onFocus={(e) => e.target.select()}
                       min="0.001"
                       step="0.001"
-                      required
-                      value={item.quantity}
+                      placeholder="1"
+                      value={Number.isNaN(item.quantity) ? "" : item.quantity}
                       onChange={(e) =>
-                        change(i, { quantity: Number(e.target.value) })
+                        change(i, {
+                          quantity:
+                            e.target.value === ""
+                              ? NaN
+                              : Number(e.target.value),
+                        })
                       }
                     />
                   </td>
@@ -1464,11 +1484,14 @@ function Billing({
                       onFocus={(e) => e.target.select()}
                       min="0"
                       step="0.01"
-                      required
-                      value={item.price / 100}
+                      placeholder="0"
+                      value={Number.isNaN(item.price) ? "" : item.price / 100}
                       onChange={(e) =>
                         change(i, {
-                          price: Math.round(Number(e.target.value) * 100),
+                          price:
+                            e.target.value === ""
+                              ? NaN
+                              : Math.round(Number(e.target.value) * 100),
                         })
                       }
                     />
@@ -1500,7 +1523,7 @@ function Billing({
                     />
                   </td>
                   <td className="money" data-label="Amount">
-                    {money(calculate([item], state).total)}
+                    {money(calculate(billLines([item]), state).total)}
                   </td>
                   <td className="line-remove">
                     <button
@@ -1547,7 +1570,7 @@ function Billing({
             <div>
               <span>No. of items</span>
               <strong>
-                {items.length} lines · {totals.units} units
+                {lines.length} lines · {totals.units} units
               </strong>
             </div>
             <div>

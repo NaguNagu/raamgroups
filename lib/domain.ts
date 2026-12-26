@@ -159,6 +159,17 @@ export const initialStore: Store = {
   },
   products: publicCatalogue,
 };
+// Blank quantity or price boxes are held as NaN while typing. A blank quantity
+// counts as 1, a blank price as 0, and empty extra rows are left off the bill.
+export function billLines(items: Line[]): Line[] {
+  const lines = items.map((i) => ({
+    ...i,
+    quantity: Number.isNaN(i.quantity) ? 1 : i.quantity,
+    price: Number.isNaN(i.price) ? 0 : i.price,
+  }));
+  const filled = lines.filter((i) => i.name.trim() || i.price > 0);
+  return filled.length ? filled : lines.slice(0, 1);
+}
 export function recordBill(
   store: Store,
   input: Omit<
@@ -193,11 +204,21 @@ export function recordBill(
   const bill: Bill = {
     ...input,
     ...totals,
+    date: input.date || today(),
+    customer:
+      input.customer.trim() ||
+      (input.kind === "sale" ? "Walk-in customer" : "Unnamed vendor"),
+    items: input.items.map((i) => ({
+      ...i,
+      name: i.name.trim() || "Unnamed item",
+    })),
     id: crypto.randomUUID(),
     number: `${store.settings.invoicePrefix}-${String(++store.sequence).padStart(5, "0")}`,
     business: { ...store.settings },
   };
   for (const line of input.items) {
+    // An item without a name is billed but cannot be matched to stock.
+    if (!line.name.trim()) continue;
     if (line.unit === "unconfirmed")
       throw new Error(
         `Select the correct unit for ${line.name} before billing.`,

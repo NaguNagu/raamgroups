@@ -43,31 +43,45 @@ export const productSchema = z
   });
 export const lineSchema = z.object({
   productId: z.string().max(100).optional(),
-  name: text.min(1),
+  name: text,
   quantity: z.number().positive().max(1000000),
   price: z.number().int().nonnegative().max(100000000),
   gst: z.number().refine((n) => [0, 5, 12, 18, 28, 40].includes(n)),
   unit: text.min(1),
   hsn: z.string().max(8),
 });
-export const billSchema = z.object({
-  requestId: z.uuid(),
-  kind: z.enum(["sale", "purchase"]),
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  customer: text.min(1),
-  phone: z
-    .string()
-    .regex(/^\+?[\d\s-]{7,16}$/)
-    .or(z.literal("")),
-  address: z.string().max(1000),
-  gstin: z
-    .string()
-    .regex(/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/)
-    .or(z.literal("")),
-  state: text.min(1),
-  items: z.array(lineSchema).min(1).max(100),
-  status: z.enum(["paid", "unpaid"]),
-});
+export const billSchema = z
+  .object({
+    requestId: z.uuid(),
+    kind: z.enum(["sale", "purchase"]),
+    date: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .or(z.literal("")),
+    customer: text,
+    phone: z
+      .string()
+      .regex(/^\+?[\d\s-]{7,16}$/)
+      .or(z.literal("")),
+    address: z.string().max(1000),
+    gstin: z
+      .string()
+      .regex(/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/)
+      .or(z.literal("")),
+    state: text.min(1),
+    items: z.array(lineSchema).min(1).max(100),
+    status: z.enum(["paid", "unpaid"]),
+  })
+  // Customer bills may be saved with blanks; purchases add stock, so they
+  // still need a vendor and item names.
+  .refine((b) => b.kind === "sale" || b.customer, {
+    message: "Enter the vendor name.",
+    path: ["customer"],
+  })
+  .refine((b) => b.kind === "sale" || b.items.every((i) => i.name), {
+    message: "Enter a name for every item.",
+    path: ["items"],
+  });
 export const settingsSchema = z.object({
   name: text.min(1),
   address: z.string().min(1).max(1000),
