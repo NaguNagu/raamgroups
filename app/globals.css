@@ -3014,3 +3014,191 @@ textarea {
     font-size: 13px;
   }
 }
+
+/* Voice typing */
+.voice-field {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+.voice-field:has(.voice-button) > input,
+.voice-field:has(.voice-button) > textarea {
+  padding-right: 42px;
+}
+.voice-field:has(.voice-button) > select {
+  padding-right: 58px;
+}
+.voice-button {
+  color: var(--forest-700);
+  display: grid;
+  place-items: center;
+}
+.voice-field > .voice-button {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  right: 1px;
+  width: 38px;
+  border-radius: 5px;
+}
+.voice-field.is-tall > .voice-button {
+  bottom: auto;
+  height: 42px;
+}
+.voice-field.is-select > .voice-button {
+  right: 24px;
+  width: 32px;
+}
+.voice-field .voice-button svg {
+  position: static;
+  color: inherit;
+}
+.voice-button:disabled {
+  opacity: 0.4;
+}
+.voice-button.is-listening {
+  background: #b3261e;
+  color: #fff;
+  animation: listening 1.2s ease-in-out infinite;
+}
+@keyframes listening {
+  50% {
+    opacity: 0.6;
+  }
+}
+.voice-toast {
+  position: fixed;
+  z-index: 100;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 20px;
+  border-radius: 10px;
+  background: var(--forest-950);
+  color: #fff;
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: center;
+  box-shadow: 0 8px 30px #0005;
+  pointer-events: none;
+}
+.voice-toast.is-error {
+  background: #8c1d18;
+}
+.sort-label .voice-field {
+  width: 200px;
+}
+.sort-label .voice-field select {
+  width: 100%;
+}
+.quantity .voice-button {
+  margin-left: 10px;
+  border-radius: 5px;
+}
+.quantity .voice-button.is-listening {
+  background: #b3261e;
+}
+@media screen and (max-width: 760px) {
+  .sort-label .voice-field {
+    width: 65%;
+  }
+}
+@media screen and (min-width: 1101px) {
+  /* Room for the mic in the narrow bill columns. */
+  .bill-editor .voice-field:has(.voice-button) > input {
+    padding-right: 28px;
+  }
+  .bill-editor .voice-field:has(.voice-button) > select {
+    padding-right: 44px;
+  }
+  .bill-editor .voice-button {
+    width: 27px;
+  }
+  .bill-editor .is-select > .voice-button {
+    right: 18px;
+    width: 24px;
+  }
+  .bill-editor td:nth-child(2) {
+    min-width: 190px;
+  }
+  .bill-editor td:nth-child(3) {
+    width: 96px;
+  }
+  .bill-editor td:nth-child(4) {
+    width: 136px;
+  }
+  .bill-editor td:nth-child(5) {
+    width: 112px;
+  }
+  .bill-editor td:nth-child(6) {
+    width: 96px;
+  }
+  .bill-editor td:nth-child(7) {
+    width: 104px;
+  }
+}
+@media print {
+  .voice-toast {
+    display: none !important;
+  }
+}
+.search-field > svg {
+  z-index: 1;
+  pointer-events: none;
+}
+@media screen and (max-width: 760px) {
+  /* A full 10-digit number and the mic need the whole row. */
+  .billing-customer label:nth-child(n) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Item dropdown in billing */
+.item-list {
+  position: fixed;
+  z-index: 55;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #fff;
+  border: 1px solid #cedacb;
+  border-radius: 8px;
+  box-shadow: 0 12px 34px #0d2d2033;
+}
+.item-list [role="option"] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-height: 52px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+.item-list [role="option"]:hover,
+.item-list [aria-selected="true"] {
+  background: #eef5ea;
+}
+.item-list strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+.item-list small {
+  font-size: 13px;
+  color: var(--muted);
+}
+.item-list p {
+  padding: 14px;
+  font-size: 14px;
+  color: var(--muted);
+}
+@media print {
+  .item-list {
+    display: none !important;
+  }
+}

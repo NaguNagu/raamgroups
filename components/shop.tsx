@@ -32,6 +32,7 @@ import {
 } from "@/lib/domain";
 import { Drawer, ProductImage, Empty, Arrow } from "./ui";
 import { InstallApp } from "./install-app";
+import { Input, VoiceButton } from "./voice";
 type CartItem = { product: Product; quantity: number };
 const Context = createContext<ReturnType<typeof useShopState> | null>(null);
 function useShopState() {
@@ -289,6 +290,7 @@ export function CartDrawer() {
                       <Plus size={14} />
                     </button>
                     <span>{p.unit}</span>
+                    <VoiceButton />
                   </div>
                 </div>
                 <button
@@ -325,7 +327,7 @@ export function CartDrawer() {
             </p>
             <label>
               Your name
-              <input
+              <Input
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -335,7 +337,7 @@ export function CartDrawer() {
             </label>
             <label>
               Mobile number
-              <input
+              <Input
                 required
                 type="tel"
                 inputMode="numeric"

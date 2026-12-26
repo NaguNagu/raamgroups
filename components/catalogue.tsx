@@ -5,6 +5,7 @@ import { MagnifyingGlass } from "@phosphor-icons/react";
 import { useShop, ProductCard } from "./shop";
 import { categories } from "@/lib/domain";
 import { Empty } from "./ui";
+import { Input, Select } from "./voice";
 export function Catalogue() {
   const params = useSearchParams();
   const [category, setCategory] = useState(
@@ -54,7 +55,7 @@ export function Catalogue() {
         <div className="catalogue-toolbar">
           <label className="search-field">
             <MagnifyingGlass size={20} />
-            <input
+            <Input
               type="search"
               enterKeyHint="search"
               aria-label="Search products"
@@ -65,11 +66,11 @@ export function Catalogue() {
           </label>
           <label className="sort-label">
             Sort by
-            <select value={sort} onChange={(e) => setSort(e.target.value)}>
+            <Select value={sort} onChange={(e) => setSort(e.target.value)}>
               <option value="featured">Featured</option>
               <option value="name">Name A–Z</option>
               <option value="price">Price: low to high</option>
-            </select>
+            </Select>
           </label>
         </div>
         <div

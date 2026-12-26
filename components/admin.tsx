@@ -68,7 +68,9 @@ import {
 } from "@/lib/validation";
 import { Brand } from "./shop";
 import { InstallApp } from "./install-app";
+import { ItemPicker } from "./item-picker";
 import { Drawer, Empty, PasswordInput } from "./ui";
+import { Input, Select, Textarea } from "./voice";
 ModuleRegistry.registerModules([AllCommunityModule]);
 const gridTheme = themeQuartz.withParams({
   accentColor: "#3f7334",
@@ -327,7 +329,7 @@ export function Admin({ demo = false }: { demo?: boolean }) {
           <p className="muted">Sign in to manage your store and billing.</p>
           <label>
             Email address
-            <input
+            <Input
               type="email"
               name="email"
               autoComplete="username"
@@ -693,7 +695,7 @@ export function Admin({ demo = false }: { demo?: boolean }) {
                     </div>
                     <label>
                       Status
-                      <select
+                      <Select
                         value={e.status}
                         onChange={(event) =>
                           save("enquiry-status", {
@@ -705,7 +707,7 @@ export function Admin({ demo = false }: { demo?: boolean }) {
                         <option value="new">New</option>
                         <option value="contacted">Contacted</option>
                         <option value="closed">Closed</option>
-                      </select>
+                      </Select>
                     </label>
                   </>
                 )}
@@ -729,7 +731,7 @@ export function Admin({ demo = false }: { demo?: boolean }) {
                   {
                     field: "status",
                     cellRenderer: (p: any) => (
-                      <select
+                      <Select
                         aria-label={`Status for ${p.data.name}`}
                         value={p.value}
                         onChange={(e) =>
@@ -742,7 +744,7 @@ export function Admin({ demo = false }: { demo?: boolean }) {
                         <option value="new">New</option>
                         <option value="contacted">Contacted</option>
                         <option value="closed">Closed</option>
-                      </select>
+                      </Select>
                     ),
                   },
                   {
@@ -904,7 +906,8 @@ function Inventory({
       <div className="admin-filters">
         <label>
           Search
-          <input
+          <Input
+            voice="search"
             placeholder="Product name…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -912,14 +915,14 @@ function Inventory({
         </label>
         <label>
           Category
-          <select
+          <Select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
           >
             {categories.map((c) => (
               <option key={c}>{c}</option>
             ))}
-          </select>
+          </Select>
         </label>
       </div>
       <DataGrid
@@ -1087,19 +1090,19 @@ function ProductForm({
       {p.importNote && <p className="help-text">{p.importNote}</p>}
       <label>
         Item name
-        <input name="name" defaultValue={p.name} required maxLength={200} />
+        <Input name="name" defaultValue={p.name} required maxLength={200} />
       </label>
       <label>
         Category
-        <select name="category" defaultValue={p.category}>
+        <Select name="category" defaultValue={p.category}>
           {categories.slice(1).map((c) => (
             <option key={c}>{c}</option>
           ))}
-        </select>
+        </Select>
       </label>
       <label>
         Description
-        <textarea
+        <Textarea
           name="description"
           defaultValue={p.description}
           rows={3}
@@ -1109,7 +1112,7 @@ function ProductForm({
       <div className="form-grid">
         <label>
           Selling price (₹, before GST)
-          <input
+          <Input
             name="price"
             type="number"
             inputMode="decimal"
@@ -1122,7 +1125,7 @@ function ProductForm({
         </label>
         <label>
           Unit
-          <select
+          <Select
             name="unit"
             value={unit}
             onChange={(e) => {
@@ -1135,11 +1138,11 @@ function ProductForm({
                 {x === "unconfirmed" ? "Choose unit…" : x}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         <label>
           Opening / current stock
-          <input
+          <Input
             name="stock"
             type="number"
             defaultValue={p.stock}
@@ -1150,18 +1153,18 @@ function ProductForm({
         </label>
         <label>
           GST rate
-          <select name="gst" defaultValue={p.gst}>
+          <Select name="gst" defaultValue={p.gst}>
             {[0, 5, 12, 18, 28, 40].map((n) => (
               <option key={n} value={n}>
                 {n}%
               </option>
             ))}
-          </select>
+          </Select>
         </label>
       </div>
       <label>
         HSN code
-        <input name="hsn" defaultValue={p.hsn} maxLength={8} />
+        <Input voice="digits" name="hsn" defaultValue={p.hsn} maxLength={8} />
       </label>
       <label>
         Product photo
@@ -1246,6 +1249,14 @@ const blankLine = (): Line => ({
   gst: 0,
   unit: "piece",
   hsn: "",
+});
+const fromStock = (p: Product): Partial<Line> => ({
+  productId: p.id,
+  name: p.name,
+  price: p.price,
+  gst: p.gst,
+  unit: p.unit,
+  hsn: p.hsn,
 });
 const states = [
   "Tamil Nadu",
@@ -1348,7 +1359,7 @@ function Billing({
         <div className="form-grid billing-customer">
           <label>
             {kind === "sale" ? "Customer name" : "Vendor name"}
-            <input
+            <Input
               name="customer"
               required={isPurchase}
               maxLength={200}
@@ -1357,16 +1368,17 @@ function Billing({
           </label>
           <label>
             Mobile number
-            <input
+            <Input
+              voice="digits"
               name="phone"
               type="tel"
-              pattern="\+?[0-9 -]{7,16}"
+              pattern="\+?[0-9 \-]{7,16}"
               placeholder="Optional"
             />
           </label>
           <label>
             Date
-            <input
+            <Input
               type="date"
               name="date"
               defaultValue={today()}
@@ -1375,19 +1387,20 @@ function Billing({
           </label>
           <label>
             Place of supply
-            <select value={state} onChange={(e) => setState(e.target.value)}>
+            <Select value={state} onChange={(e) => setState(e.target.value)}>
               {states.map((s) => (
                 <option key={s}>{s}</option>
               ))}
-            </select>
+            </Select>
           </label>
           <label>
             Address
-            <input name="address" maxLength={1000} placeholder="Optional" />
+            <Input name="address" maxLength={1000} placeholder="Optional" />
           </label>
           <label>
             {kind === "sale" ? "Customer" : "Vendor"} GSTIN
-            <input
+            <Input
+              voice="code"
               name="gstin"
               placeholder="Optional"
               maxLength={15}
@@ -1415,41 +1428,24 @@ function Billing({
                 <tr key={i}>
                   <td className="line-no">{i + 1}</td>
                   <td data-label="Item name">
-                    <input
-                      aria-label={`Item ${i + 1} name`}
-                      list={`product-options-${i}`}
+                    <ItemPicker
+                      products={store.products}
                       value={item.name}
+                      chosen={!!item.productId}
+                      label={`Item ${i + 1} name`}
                       required={isPurchase}
-                      onChange={(e) => {
-                        const p = store.products.find(
-                          (p) => p.name === e.target.value,
-                        );
+                      onPick={(p) => change(i, fromStock(p))}
+                      onType={(name) => {
+                        const p = store.products.find((p) => p.name === name);
                         change(
                           i,
-                          p
-                            ? {
-                                productId: p.id,
-                                name: p.name,
-                                price: p.price,
-                                gst: p.gst,
-                                unit: p.unit,
-                                hsn: p.hsn,
-                              }
-                            : { name: e.target.value, productId: undefined },
+                          p ? fromStock(p) : { name, productId: undefined },
                         );
                       }}
-                      placeholder="Select or type new item"
                     />
-                    <datalist id={`product-options-${i}`}>
-                      {store.products.map((p) => (
-                        <option value={p.name} key={p.id}>
-                          {p.stock} {p.unit}
-                        </option>
-                      ))}
-                    </datalist>
                   </td>
                   <td data-label="Qty">
-                    <input
+                    <Input
                       aria-label={`Item ${i + 1} quantity`}
                       type="number"
                       inputMode="decimal"
@@ -1469,7 +1465,7 @@ function Billing({
                     />
                   </td>
                   <td data-label="Unit">
-                    <select
+                    <Select
                       aria-label={`Item ${i + 1} unit`}
                       value={item.unit}
                       onChange={(e) => change(i, { unit: e.target.value })}
@@ -1477,10 +1473,10 @@ function Billing({
                       {productUnits.map((u) => (
                         <option key={u}>{u}</option>
                       ))}
-                    </select>
+                    </Select>
                   </td>
                   <td data-label="Price ₹">
-                    <input
+                    <Input
                       aria-label={`Item ${i + 1} price`}
                       type="number"
                       inputMode="decimal"
@@ -1500,7 +1496,7 @@ function Billing({
                     />
                   </td>
                   <td data-label="GST %">
-                    <select
+                    <Select
                       aria-label={`Item ${i + 1} GST rate`}
                       value={item.gst}
                       onChange={(e) =>
@@ -1510,7 +1506,7 @@ function Billing({
                       {[0, 5, 12, 18, 28, 40].map((r) => (
                         <option key={r}>{r}</option>
                       ))}
-                    </select>
+                    </Select>
                     <small className="tax-split">
                       {state === "Tamil Nadu"
                         ? `${item.gst / 2}% C + ${item.gst / 2}% S`
@@ -1518,7 +1514,8 @@ function Billing({
                     </small>
                   </td>
                   <td data-label="HSN">
-                    <input
+                    <Input
+                      voice="digits"
                       aria-label={`Item ${i + 1} HSN`}
                       value={item.hsn}
                       maxLength={8}
@@ -1563,10 +1560,10 @@ function Billing({
             </p>
             <label>
               Payment status
-              <select name="status" defaultValue="paid">
+              <Select name="status" defaultValue="paid">
                 <option value="paid">Paid</option>
                 <option value="unpaid">Unpaid</option>
-              </select>
+              </Select>
             </label>
           </div>
           <div className="bill-totals">
@@ -1637,13 +1634,13 @@ function Invoice({ bill: b, settings }: { bill: Bill; settings: Settings }) {
       <div className="print-actions">
         <label>
           Paper size
-          <select
+          <Select
             value={paper}
             onChange={(e) => setPaper(e.target.value as "A4" | "A5")}
           >
             <option>A4</option>
             <option>A5</option>
-          </select>
+          </Select>
         </label>
         <button className="btn primary" onClick={() => window.print()}>
           <Printer size={18} />
@@ -1906,7 +1903,7 @@ function Reports({ store }: { store: Store }) {
       <div className="panel admin-filters">
         <label>
           Report
-          <select
+          <Select
             value={type}
             onChange={(e) => {
               setType(e.target.value);
@@ -1916,11 +1913,11 @@ function Reports({ store }: { store: Store }) {
             {["Sales", "GST sales", "Purchases", "Enquiries"].map((x) => (
               <option key={x}>{x}</option>
             ))}
-          </select>
+          </Select>
         </label>
         <label>
           Period
-          <select
+          <Select
             value={period}
             onChange={(e) => {
               setPeriod(e.target.value);
@@ -1935,11 +1932,11 @@ function Reports({ store }: { store: Store }) {
             <option value="month">Monthly</option>
             <option value="year">Yearly</option>
             <option value="custom">Custom dates</option>
-          </select>
+          </Select>
         </label>
         <label>
           From
-          <input
+          <Input
             type="date"
             value={from}
             max={to}
@@ -1951,7 +1948,7 @@ function Reports({ store }: { store: Store }) {
         </label>
         <label>
           To
-          <input
+          <Input
             type="date"
             value={to}
             min={from}
@@ -1964,12 +1961,12 @@ function Reports({ store }: { store: Store }) {
         {type !== "Enquiries" && (
           <label>
             Group by
-            <select value={group} onChange={(e) => setGroup(e.target.value)}>
+            <Select value={group} onChange={(e) => setGroup(e.target.value)}>
               <option>Bill</option>
               <option>Item</option>
               <option>GST rate</option>
               {type === "Purchases" && <option>Vendor</option>}
-            </select>
+            </Select>
           </label>
         )}
         <button
@@ -2038,11 +2035,12 @@ function SettingsForm({
         <div className="form-grid">
           <label>
             Business / invoice name
-            <input name="name" defaultValue={s.name} required maxLength={200} />
+            <Input name="name" defaultValue={s.name} required maxLength={200} />
           </label>
           <label>
             Contact number
-            <input
+            <Input
+              voice="phone"
               name="phone"
               defaultValue={s.phone}
               pattern="[0-9]{10}"
@@ -2051,7 +2049,8 @@ function SettingsForm({
           </label>
           <label>
             WhatsApp (country code + number)
-            <input
+            <Input
+              voice="whatsapp"
               name="whatsapp"
               defaultValue={s.whatsapp}
               pattern="91[0-9]{10}"
@@ -2060,11 +2059,12 @@ function SettingsForm({
           </label>
           <label>
             Email
-            <input type="email" name="email" defaultValue={s.email} required />
+            <Input type="email" name="email" defaultValue={s.email} required />
           </label>
           <label>
             GSTIN
-            <input
+            <Input
+              voice="code"
               name="gstin"
               defaultValue={s.gstin}
               placeholder="Required before issuing GST invoices"
@@ -2074,17 +2074,18 @@ function SettingsForm({
           </label>
           <label>
             Invoice prefix
-            <input
+            <Input
+              voice="prefix"
               name="invoicePrefix"
               defaultValue={s.invoicePrefix}
-              pattern="[A-Z0-9-]{1,12}"
+              pattern="[A-Z0-9\-]{1,12}"
               required
             />
           </label>
         </div>
         <label>
           Business address
-          <textarea name="address" defaultValue={s.address} required rows={2} />
+          <Textarea name="address" defaultValue={s.address} required rows={2} />
         </label>
       </section>
       <section className="panel">
@@ -2117,7 +2118,7 @@ function SettingsForm({
         </label>
         <label>
           Hero headline
-          <textarea
+          <Textarea
             name="heroTitle"
             defaultValue={s.heroTitle}
             required
@@ -2127,7 +2128,7 @@ function SettingsForm({
         </label>
         <label>
           Hero description
-          <textarea
+          <Textarea
             name="heroText"
             defaultValue={s.heroText}
             required
@@ -2140,10 +2141,10 @@ function SettingsForm({
         <h2>Print preferences</h2>
         <label>
           Default invoice paper size
-          <select name="paper" defaultValue={s.paper}>
+          <Select name="paper" defaultValue={s.paper}>
             <option>A4</option>
             <option>A5</option>
-          </select>
+          </Select>
         </label>
         <p className="small muted">
           You can also change paper size before printing an individual bill.

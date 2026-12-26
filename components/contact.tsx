@@ -8,6 +8,7 @@ import {
   ArrowUpRight,
 } from "@phosphor-icons/react";
 import { useShop } from "./shop";
+import { Input, Textarea } from "./voice";
 export function Contact() {
   const { settings: s } = useShop();
   const [status, setStatus] = useState("");
@@ -105,7 +106,7 @@ export function Contact() {
           <p className="muted">Tell us what you’re looking for.</p>
           <label>
             Your name
-            <input
+            <Input
               name="name"
               required
               minLength={2}
@@ -115,7 +116,7 @@ export function Contact() {
           </label>
           <label>
             Mobile number
-            <input
+            <Input
               name="phone"
               type="tel"
               inputMode="numeric"
@@ -128,7 +129,7 @@ export function Contact() {
           </label>
           <label>
             How can we help?
-            <textarea
+            <Textarea
               name="message"
               required
               minLength={5}

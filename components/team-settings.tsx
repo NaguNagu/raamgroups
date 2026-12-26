@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { authFetch, createTeamLogin } from "@/lib/firebase-client";
 import type { TeamMember } from "@/lib/access";
 import { PasswordInput } from "./ui";
+import { Input } from "./voice";
 export function TeamSettings({ demo }: { demo: boolean }) {
   const [members, setMembers] = useState<TeamMember[]>([]),
     [email, setEmail] = useState(""),
@@ -86,11 +87,11 @@ export function TeamSettings({ demo }: { demo: boolean }) {
             <div className="form-grid">
               <label>
                 Member name
-                <input name="name" required maxLength={100} disabled={busy} />
+                <Input name="name" required maxLength={100} disabled={busy} />
               </label>
               <label>
                 Login email
-                <input
+                <Input
                   type="email"
                   name="email"
                   required
