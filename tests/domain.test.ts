@@ -87,7 +87,7 @@ test("purchase adds incoming stock, sale reduces stock", () => {
   recordBill(s, input());
   assert.equal(s.products.find((p) => p.name === line.name)!.stock, 8);
 });
-test("insufficient stock rolls back every line and invoice sequence", () => {
+test("low, zero and negative stock never block a customer bill", () => {
   const s = structuredClone(initialStore);
   s.settings.gstin = "33AAAAA0000A1Z5";
   recordBill(s, {
@@ -95,14 +95,52 @@ test("insufficient stock rolls back every line and invoice sequence", () => {
     kind: "purchase",
     items: [{ ...line, quantity: 1 }],
   });
+  const stock = () => s.products.find((p) => p.name === line.name)!.stock;
+  const bill = recordBill(s, input());
+  assert.equal(bill.total, 23600);
+  assert.equal(stock(), -1);
+  recordBill(s, input());
+  assert.equal(stock(), -3);
+  // A later purchase brings the balance back up.
+  recordBill(s, {
+    ...input(),
+    kind: "purchase",
+    items: [{ ...line, quantity: 10 }],
+  });
+  assert.equal(stock(), 7);
+  assert.equal(s.bills.length, 4);
+});
+test("a stock item without a unit can be billed once a unit is chosen", () => {
+  const s = structuredClone(initialStore);
+  const p = s.products[0];
+  Object.assign(p, { unit: "unconfirmed", active: false, stock: -4 });
+  const item = { ...line, productId: p.id, name: p.name, gst: 0 };
+  assert.throws(
+    () =>
+      recordBill(s, { ...input(), items: [{ ...item, unit: "unconfirmed" }] }),
+    /Select the correct unit/,
+  );
+  recordBill(s, { ...input(), items: [item] });
+  assert.equal(p.id, s.products[0].id);
+  assert.equal(s.products[0].stock, -6);
+  assert.equal(s.products[0].unit, "unconfirmed");
+});
+test("a rejected bill rolls back every line and the invoice sequence", () => {
+  const s = structuredClone(initialStore);
+  s.settings.gstin = "33AAAAA0000A1Z5";
+  const p = s.products[0];
+  const wrongUnit = p.unit === "kg" ? "piece" : "kg";
   const before = structuredClone(s);
   assert.throws(
     () =>
       recordBill(s, {
         ...input(),
-        items: [{ ...line, name: "Brand new item" }, line],
+        items: [
+          { ...line, name: "Brand new item" },
+          { ...line, productId: p.id, name: p.name, unit: wrongUnit },
+        ],
       }),
-    /Insufficient stock/,
+    /Unit mismatch/,
   );
   assert.deepEqual(s, before);
 });

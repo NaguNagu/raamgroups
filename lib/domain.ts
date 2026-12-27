@@ -191,7 +191,6 @@ export function recordBill(
   if (existing) return existing;
   const originalStore = store;
   store = structuredClone(store);
-  const createdIds = new Set<string>();
   if (
     input.kind === "sale" &&
     input.items.some((i) => i.gst > 0) &&
@@ -230,7 +229,6 @@ export function recordBill(
           p.name.toLowerCase() === line.name.trim().toLowerCase() &&
           p.unit === line.unit,
       );
-    const isNew = !product;
     if (!product) {
       product = {
         id: crypto.randomUUID(),
@@ -246,22 +244,17 @@ export function recordBill(
         active: false,
       };
       store.products.push(product);
-      createdIds.add(product.id);
     }
-    if (product.unit !== line.unit)
+    // A sale may go ahead for a stock item whose own unit is not set yet.
+    if (
+      product.unit !== line.unit &&
+      !(input.kind === "sale" && product.unit === "unconfirmed")
+    )
       throw new Error(
         `Unit mismatch for ${product.name}. Use ${product.unit} or create a separate item.`,
       );
-    if (
-      input.kind === "sale" &&
-      product.stock < line.quantity &&
-      !product.sample &&
-      !isNew &&
-      !createdIds.has(product.id)
-    )
-      throw new Error(
-        `Insufficient stock for ${product.name}. Record a purchase or update opening stock first.`,
-      );
+    // Low stock never blocks a sale. The balance goes below zero and is
+    // corrected later in Inventory.
     product.stock =
       round(
         (product.stock +

@@ -11,7 +11,7 @@ Next.js storefront and business workspace deployed on Vercel at **https://raamgr
 - Inventory, products/photos/prices/categories/stock, occasion banner, customer bills, vendor purchases, enquiries and CSV reports.
 - AG Grid Community desktop records, mobile record cards, accessible side drawers and A4/A5 print CSS.
 - Tamil Nadu place of supply: CGST/SGST. Other states: IGST. Integer-paise calculations, invoice snapshots, duplicate-save protection and atomic stock/bill-number updates.
-- First-time billed items become hidden inventory entries; their opening stock can be entered afterward. Existing stocked items cannot be oversold. Purchases add stock.
+- First-time billed items become hidden inventory entries; their opening stock can be entered afterward. Customer bills are never blocked by low stock: the balance goes below zero until it is corrected in Inventory. Purchases add stock.
 - Daily, Monday-based weekly, monthly, yearly and custom reports; item/GST groups and vendor-wise purchases.
 
 ## Firebase

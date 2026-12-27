@@ -1006,9 +1006,9 @@ function Inventory({
         ]}
       />
       <p className="small muted panel-foot">
-        Select a product to edit. Negative stock includes balances from the
-        supplied report and requires reconciliation. Hidden items with missing
-        stock or units need review before publishing.
+        Select a product to edit. Negative stock means more was billed than
+        recorded, or came from the supplied report, and needs correcting. Hidden
+        items with missing stock or units need review before publishing.
       </p>
     </div>
   );
@@ -1555,6 +1555,12 @@ function Billing({
             </button>
             <p className="muted small">
               New items are added to inventory when you save.
+              {!isPurchase && (
+                <>
+                  <br />
+                  You can bill items that are out of stock.
+                </>
+              )}
               <br />
               Prices entered here exclude GST.
             </p>
